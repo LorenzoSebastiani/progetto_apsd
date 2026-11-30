@@ -8,7 +8,11 @@ public interface Iterator<Data> {
   /* ************************************************************************ */
 
   // IsValid
+  boolean IsValid();
   // Reset
+  void Reset();
   // GetCurrent
+  /** @throws IllegalStateException se l'iteratore non è valido. */
+  Data GetCurrent();
 
 }
