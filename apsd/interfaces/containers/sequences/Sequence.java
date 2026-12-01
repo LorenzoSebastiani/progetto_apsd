@@ -17,7 +17,7 @@ public interface Sequence<T extends Sequence<T, Data>, Data> extends IterableCon
 
   // GetAt
   default Data GetAt(Natural pos) {
-    long idx = ExcIfOutOFBound(pos);
+    long idx = ExcIfOutOfBound(pos);
     ForwardIterator<Data> itr = FIterator();
     itr.Next(idx);
     return itr.GetCurrent();
@@ -28,7 +28,10 @@ public interface Sequence<T extends Sequence<T, Data>, Data> extends IterableCon
   }
   // GetLast
   default Data GetLast() {
-    return GetAt(Natural.ZERO);
+    if (IsEmpty()) {
+      throw new IndexOutOfBoundsException("Sequence is empty!");
+    }
+    return GetAt(Natural.Of(Size().ToLong() -1));
   }
   // Search
   default Natural Search(Data dat) {
@@ -39,10 +42,15 @@ public interface Sequence<T extends Sequence<T, Data>, Data> extends IterableCon
         pos.Set(idx.ToNatural());
         return true;
       }
+      idx.Increment();
+      return false;
     });
     return pos.Get();
   }
   // IsInBound
+  default boolean IsInBound(Natural num) {
+    return (num != null) && (num.ToLong() < Size().ToLong());
+  }
   // ExcIfOutOfBound
   default long ExcIfOutOfBound(Natural num) {
     if( num == null) throw new NullPointerException("Natural number cannot be null!");
@@ -51,6 +59,17 @@ public interface Sequence<T extends Sequence<T, Data>, Data> extends IterableCon
     return idx;
   }
   // IsEqual
+  default boolean IsEqual(Sequence<?, Data> seq ) {
+    if(seq == null) return false;
+    if(seq == this) return true;
+    if(Size().compareTo(seq.Size()) != 0) return false;
+    ForwardIterator<Data> itr = seq.FIterator();
+    return !TraverseForward(dat -> {
+      Data oth = itr.DataNNext();
+      return !((dat == null) ? (oth == null) : dat.equals(oth));
+    });
+  }
   // SubSequence
+  T SubSequence(Natural from, Natural to);
 
 }
