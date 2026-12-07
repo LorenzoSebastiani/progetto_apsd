@@ -1,47 +1,32 @@
 package apsd.classes.containers.collections.concretecollections;
 
-// import apsd.classes.containers.collections.concretecollections.bases.VChainBase;
-// import apsd.classes.utilities.Natural;
-// import apsd.interfaces.containers.base.TraversableContainer;
-// import apsd.interfaces.containers.collections.List;
-// import apsd.interfaces.containers.iterators.MutableBackwardIterator;
-// import apsd.interfaces.containers.iterators.MutableForwardIterator;
+import apsd.classes.containers.collections.concretecollections.bases.VChainBase;
+import apsd.classes.utilities.Natural;
+import apsd.interfaces.containers.base.TraversableContainer;
+import apsd.interfaces.containers.collections.List;
+import apsd.interfaces.containers.iterators.MutableBackwardIterator;
+import apsd.interfaces.containers.iterators.MutableForwardIterator;
 
 /** Object: Concrete list implementation on (dynamic circular) vector. */
-public class VList<Data> {
-  // Must extend VChainBase.
-  // Must implement List.
+public class VList<Data> extends VChainBase<VList<Data>, Data> implements List<VList<Data>, Data> {
 
-  /* ************************************************************************ */
-  /* Fields and constructors                                                  */
-  /* ************************************************************************ */
+  public VList() { super(); }
 
-  // VList()
-  // VList(TraversableContainer<?, Data> con)
+  public VList(TraversableContainer<?, Data> con) { super(con); }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from Container                        */
-  /* ************************************************************************ */
+  @Override
+  public VList<Data> Empty() { return new VList<>(); }
 
-  // Empty
+  @Override
+  public MutableForwardIterator<Data> FIterator() { return vec.FIterator(); }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from MutableIterableContainer         */
-  /* ************************************************************************ */
+  @Override
+  public MutableBackwardIterator<Data> BIterator() { return vec.BIterator(); }
 
-  // FIterator
-  // BIterator
+  @Override
+  public void SetAt(Data dat, Natural pos) { vec.SetAt(dat, pos); }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from MutableSequence                  */
-  /* ************************************************************************ */
-
-  // SetAt
-
-  /* ************************************************************************ */
-  /* Override specific member functions from InsertableAtSequence             */
-  /* ************************************************************************ */
-
-  // InsertAt
+  @Override
+  public void InsertAt(Data dat, Natural pos) { vec.InsertAt(dat, pos); }
 
 }

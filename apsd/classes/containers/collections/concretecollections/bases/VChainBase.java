@@ -1,64 +1,67 @@
 package apsd.classes.containers.collections.concretecollections.bases;
 
-// import apsd.classes.containers.sequences.DynCircularVector;
-// import apsd.classes.utilities.Natural;
-// import apsd.interfaces.containers.base.TraversableContainer;
-// import apsd.interfaces.containers.collections.Chain;
-// import apsd.interfaces.containers.iterators.BackwardIterator;
-// import apsd.interfaces.containers.iterators.ForwardIterator;
-// import apsd.interfaces.containers.iterators.MutableForwardIterator;
-// import apsd.interfaces.containers.sequences.DynVector;
-// import apsd.interfaces.traits.Predicate;
+import apsd.classes.containers.sequences.DynCircularVector;
+import apsd.classes.utilities.Natural;
+import apsd.interfaces.containers.base.TraversableContainer;
+import apsd.interfaces.containers.collections.Chain;
+import apsd.interfaces.containers.iterators.BackwardIterator;
+import apsd.interfaces.containers.iterators.ForwardIterator;
+import apsd.interfaces.containers.sequences.DynVector;
+import apsd.interfaces.traits.Predicate;
 
 /** Object: Abstract list base implementation on (dynamic circular) vector. */
-abstract public class VChainBase<T, Data> {
-  // Must implement Chain.
-  // T must have a recursive bound.
+abstract public class VChainBase<T extends Chain<T, Data>, Data> implements Chain<T, Data> {
 
-  /* ************************************************************************ */
-  /* Fields and constructors                                                  */
-  /* ************************************************************************ */
+  /** Vettore circolare: inserimenti e rimozioni in testa e in coda in O(1) ammortizzato. */
+  protected DynVector<?, Data> vec = new DynCircularVector<>();
 
-  // protected DynVector<?, Data> vec = new DynCircularVector<>();
-  // VChainBase()
-  // VChainBase(TraversableContainer<?, Data> con)
+  public VChainBase() {}
 
-  /* ************************************************************************ */
-  /* Override specific member functions from Container                        */
-  /* ************************************************************************ */
+  public VChainBase(TraversableContainer<?, Data> con) { vec = new DynCircularVector<>(con); }
 
-  // Size
+  @Override
+  public Natural Size() { return vec.Size(); }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from ClearableContainer               */
-  /* ************************************************************************ */
+  @Override
+  public void Clear() { vec.Clear(); }
 
-  // Clear
+  @Override
+  public ForwardIterator<Data> FIterator() { return vec.FIterator(); }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from IterableContainer                */
-  /* ************************************************************************ */
+  @Override
+  public BackwardIterator<Data> BIterator() { return vec.BIterator(); }
 
-  // FIterator
-  // BIterator
+  @Override
+  public Data GetAt(Natural pos) { return vec.GetAt(pos); }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from Sequence                         */
-  /* ************************************************************************ */
+  @Override
+  public T SubSequence(Natural from, Natural to) {
+    if (from == null || to == null) { throw new NullPointerException("Natural number cannot be null!"); }
+    T chn = Empty();
+    if (from.compareTo(to) > 0 || !IsInBound(to)) return chn;
+    for (long idx = from.ToLong(); idx <= to.ToLong(); idx++) { chn.Insert(vec.GetAt(Natural.Of(idx))); }
+    return chn;
+  }
 
-  // GetAt
-  // SubSequence
+  @Override
+  public Data AtNRemove(Natural pos) { return vec.AtNRemove(pos); }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from RemovableAtSequence              */
-  /* ************************************************************************ */
-
-  // AtNRemove
-
-  /* ************************************************************************ */
-  /* Override specific member functions from Collection                       */
-  /* ************************************************************************ */
-
-  // Filter
+  /** Compattazione in loco in O(n): si ricopiano in avanti i dati da tenere, poi si accorcia la coda. */
+  @Override
+  public boolean Filter(Predicate<Data> fun) {
+    if (fun == null) return false;
+    long size = vec.Size().ToLong();
+    long wrt = 0;
+    for (long rd = 0; rd < size; rd++) {
+      Data dat = vec.GetAt(Natural.Of(rd));
+      if (fun.Apply(dat)) {
+        if (wrt != rd) vec.SetAt(dat, Natural.Of(wrt));
+        wrt++;
+      }
+    }
+    if (wrt == size) return false;
+    vec.Reduce(Natural.Of(size - wrt));
+    return true;
+  }
 
 }
