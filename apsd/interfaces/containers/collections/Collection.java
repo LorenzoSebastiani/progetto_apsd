@@ -42,7 +42,7 @@ public interface Collection<T extends Collection<T, Data>, Data> extends Clearab
   }
   // Union
   default void Union(Collection<?, Data> col) {
-    if(col == null) return;
+    if(col == null || col == this) return; // A ∪ A = A (e si evita un ciclo infinito)
     col.TraverseForward(dat -> {
       Insert(dat);
       return false;
@@ -51,6 +51,7 @@ public interface Collection<T extends Collection<T, Data>, Data> extends Clearab
   // Difference
   default void Difference(Collection<?, Data> col) {
     if(col == null) return;
+    if(col == this) { Clear(); return; } // A \ A = ∅ (rimuovere mentre si scorre salterebbe elementi)
     col.TraverseForward(dat -> {
       Remove(dat);
       return false;

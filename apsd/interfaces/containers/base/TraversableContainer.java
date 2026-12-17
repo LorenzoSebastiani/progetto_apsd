@@ -46,8 +46,7 @@ public interface TraversableContainer<T extends TraversableContainer<T, Data>, D
     final MutableNatural cnt = new MutableNatural();
 
     TraverseForward(elm -> {
-      if ((elm == null) ? (dat == null) : elm.equals(dat));
-      cnt.Increment();
+      if ((elm == null) ? (dat == null) : elm.equals(dat)) cnt.Increment();
       return false;
     });
 

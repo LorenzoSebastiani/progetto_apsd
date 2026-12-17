@@ -42,7 +42,7 @@ public interface Vector<T extends Vector<T, Data>, Data> extends ReallocableCont
   }
   // ShiftLastLeft
   default void ShiftLastLeft() {
-    if(IsEmpty()) {
+    if(!IsEmpty()) {
       ShiftLeft(Natural.Of(Size().ToLong() - 1));
     }
   }
@@ -76,7 +76,7 @@ public interface Vector<T extends Vector<T, Data>, Data> extends ReallocableCont
   }
   // ShiftLastRight
   default void ShiftLastRight() {
-    if(IsEmpty()) {
+    if(!IsEmpty()) {
       ShiftRight(Natural.Of(Size().ToLong() - 1));
     }
   }
